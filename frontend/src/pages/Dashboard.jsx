@@ -7,11 +7,25 @@ const bhuFrames = Array.from({ length: 40 }, (_, i) => {
   return `/bhu/ezgif-frame-${frame}.png`;
 });
 
+const sliderImages = [
+  '/backimages/dash1.jpeg',
+  '/backimages/dash2.jpeg',
+  '/backimages/dash3.jpeg'
+];
+
 const Dashboard = () => {
   const [userData, setUserData] = useState(null);
   const [todayClasses, setTodayClasses] = useState([]);
   const [notices, setNotices] = useState([]);
   const [recommendations, setRecommendations] = useState([]);
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentSlide(prev => (prev + 1) % sliderImages.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -47,6 +61,20 @@ const Dashboard = () => {
       <ScrollAnimation frames={bhuFrames} />
 
       <div className="space-y-8 mt-8">
+        {/* Image Slider */}
+        <div className="relative w-full h-64 md:h-96 rounded-2xl overflow-hidden shadow-xl border-2 border-secondary">
+          {sliderImages.map((img, idx) => (
+            <img 
+              key={img} 
+              src={img} 
+              alt={`Slide ${idx + 1}`} 
+              className={`absolute top-0 left-0 w-full h-full object-cover transition-opacity duration-1000 ${
+                idx === currentSlide ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          ))}
+        </div>
+
         {/* Hero Welcome */}
       <div className="bhu-gradient p-10 rounded-2xl text-white shadow-xl relative overflow-hidden border-2 border-secondary">
         <div className="relative z-10">
